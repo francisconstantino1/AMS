@@ -9,7 +9,7 @@ function App() {
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-white">
       <div
-        className={`flex h-[42dvh] flex-col transition-[background] duration-500 ${
+        className={`flex h-[42dvh] flex-col ${
           isIn ? 'ams-in-header' : 'ams-out-header'
         }`}
       >
@@ -22,6 +22,13 @@ function App() {
       </div>
 
       <StatusDisplay feedback={ams.feedback} pulseKey={ams.statusPulse} />
+
+      <div
+        className={`h-[22dvh] shrink-0 ${
+          isIn ? 'bg-[#28279b]' : 'bg-[#8b1c1c]'
+        }`}
+        aria-hidden="true"
+      />
     </div>
   )
 }

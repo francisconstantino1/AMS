@@ -4,7 +4,7 @@
   --font-sans: Arial, Helvetica, ui-sans-serif, system-ui, sans-serif;
   --color-in-header-from: #3331c3;
   --color-in-header-to: #28279b;
-  --color-in-footer: #03030e;
+  --color-in-footer: #28279b;
   --color-out-header-from: #741919;
   --color-out-header-to: #8b1c1c;
   --color-out-footer: #dc2929;
@@ -60,5 +60,5 @@ body {
 }
 
 .ams-out-header {
-  background: linear-gradient(180deg, #741919 0%, #8b1c1c 100%);
+  background: #8b1c1c;
 }
