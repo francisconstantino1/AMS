@@ -14,7 +14,11 @@ export function StatusDisplay({ feedback, pulseKey }: StatusDisplayProps) {
       {feedback.tone !== 'idle' && feedback.message ? (
         <p
           key={pulseKey}
-          className={`animate-status-pop max-w-3xl text-[2rem] font-black leading-tight sm:text-5xl ${toneClass}`}
+          className={`animate-status-pop max-w-3xl font-black leading-tight ${
+            feedback.tone === 'error'
+              ? 'text-2xl sm:text-3xl'
+              : 'text-[2rem] sm:text-5xl'
+          } ${toneClass}`}
         >
           {feedback.message}
         </p>

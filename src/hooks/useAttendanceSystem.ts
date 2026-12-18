@@ -174,7 +174,12 @@ export function useAttendanceSystem() {
         }
 
         setShowIdentity(false)
-        setFeedback(IDLE_FEEDBACK)
+        setFeedback({
+          message: parsed.serialNumber
+            ? 'Card detected, but this ID has no readable name or employee number.'
+            : 'Card detected, but employee information could not be read.',
+          tone: 'error',
+        })
       } finally {
         processingRef.current = false
       }
@@ -191,7 +196,10 @@ export function useAttendanceSystem() {
     lastScanAtRef.current = now
     setPendingFallback(null)
     setShowIdentity(false)
-    setFeedback(IDLE_FEEDBACK)
+    setFeedback({
+      message: 'Card detected, but this ID could not be read by the browser.',
+      tone: 'error',
+    })
   }, [])
 
   const nfc = useNfcScanner({
