@@ -17,6 +17,7 @@ import {
 import { downloadAttendanceCsv } from '../utils/csv'
 import {
   clearHistory,
+  hasRegisteredCard,
   isCompleteProfile,
   loadHistory,
   loadProfile,
@@ -25,6 +26,7 @@ import {
   saveProfile,
   saveStatus,
 } from '../utils/storage'
+import { normalizeCardId } from '../utils/nfc'
 import { useNfcScanner } from './useNfcScanner'
 
 const IDLE_FEEDBACK: AttendanceFeedback = {
@@ -128,14 +130,12 @@ export function useAttendanceSystem() {
         persistHistory([result.record, ...historyRef.current])
       }
 
-      if (source === 'nfc') {
-        const saved = saveProfile(employee)
-        if (saved) {
-          setProfile(employee)
-        } else {
-          setStorageAvailable(false)
-          setProfile(employee)
-        }
+      const saved = saveProfile(employee)
+      if (saved) {
+        setProfile(employee)
+      } else {
+        setStorageAvailable(false)
+        setProfile(employee)
       }
     },
     [persistHistory, persistStatus],
@@ -156,30 +156,68 @@ export function useAttendanceSystem() {
       setPendingFallback(null)
 
       try {
+        const cardId = normalizeCardId(parsed.serialNumber)
+        const savedProfile = profileRef.current
+
         if (parsed.complete && parsed.fullName && parsed.employeeNumber) {
           applyAttendance(
             {
               fullName: parsed.fullName,
               employeeNumber: parsed.employeeNumber,
+              cardId: cardId || savedProfile?.cardId,
             },
             'nfc',
           )
           return
         }
 
-        const savedProfile = profileRef.current
-        if (isCompleteProfile(savedProfile)) {
-          applyAttendance(savedProfile, 'profile-fallback')
+        if (!isCompleteProfile(savedProfile)) {
+          setShowIdentity(false)
+          setFeedback({
+            message: 'Enter your name and employee number, then tap your ID.',
+            tone: 'error',
+          })
           return
         }
 
-        setShowIdentity(false)
-        setFeedback({
-          message: parsed.serialNumber
-            ? 'Card detected, but this ID has no readable name or employee number.'
-            : 'Card detected, but employee information could not be read.',
-          tone: 'error',
-        })
+        if (!cardId) {
+          setShowIdentity(false)
+          setFeedback({
+            message: 'Card detected, but the browser did not provide a card ID.',
+            tone: 'error',
+          })
+          return
+        }
+
+        if (!savedProfile.cardId) {
+          const registered = { ...savedProfile, cardId }
+          const saved = saveProfile(registered)
+          setProfile(registered)
+          profileRef.current = registered
+          setActiveEmployee(registered)
+          setShowIdentity(false)
+          setFeedback({
+            message: saved
+              ? 'Card registered. Tap again to record attendance.'
+              : 'Card registered for this session. Tap again to record attendance.',
+            tone: 'success',
+          })
+          if (!saved) {
+            setStorageAvailable(false)
+          }
+          return
+        }
+
+        if (normalizeCardId(savedProfile.cardId) !== cardId) {
+          setShowIdentity(false)
+          setFeedback({
+            message: 'This ID is not registered on this phone.',
+            tone: 'error',
+          })
+          return
+        }
+
+        applyAttendance(savedProfile, 'card-id')
       } finally {
         processingRef.current = false
       }
@@ -220,7 +258,7 @@ export function useAttendanceSystem() {
       return
     }
 
-    applyAttendance(savedProfile, 'profile-fallback')
+    applyAttendance(savedProfile, 'card-id')
     setPendingFallback(null)
   }, [applyAttendance, pendingFallback])
 
@@ -245,6 +283,7 @@ export function useAttendanceSystem() {
     const cleaned = {
       fullName: nextProfile.fullName.trim(),
       employeeNumber: nextProfile.employeeNumber.trim(),
+      cardId: profileRef.current?.cardId,
     }
 
     if (!cleaned.fullName || !cleaned.employeeNumber) {
@@ -277,8 +316,8 @@ export function useAttendanceSystem() {
   const displayedEmployee = activeEmployee ?? profile
 
   const helperText = useMemo(() => {
-    if (identificationSource === 'profile-fallback') {
-      return 'Identity used the saved employee profile because the card data was incomplete.'
+    if (identificationSource === 'card-id') {
+      return 'Attendance used the registered card ID.'
     }
     if (identificationSource === 'nfc') {
       return 'Employee details were read from the NFC card.'
@@ -300,6 +339,7 @@ export function useAttendanceSystem() {
     clearConfirmOpen,
     statusPulse,
     showIdentity,
+    cardRegistered: hasRegisteredCard(profile),
     helperText,
     nfc,
     selectMode,

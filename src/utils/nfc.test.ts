@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   getNfcSupportInfo,
   mapNfcError,
+  normalizeCardId,
   parseEmployeeFromTexts,
 } from './nfc'
 
@@ -34,6 +35,13 @@ describe('NFC employee parsing', () => {
     expect(result.fullName).toBeNull()
     expect(result.employeeNumber).toBeNull()
     expect(result.serialNumber).toBe('04-A1-B2-C3')
+  })
+})
+
+describe('card ID normalization', () => {
+  it('treats colon-separated and plain card IDs as the same value', () => {
+    expect(normalizeCardId('04:A1:B2:C3')).toBe('04a1b2c3')
+    expect(normalizeCardId('04a1b2c3')).toBe('04a1b2c3')
   })
 })
 

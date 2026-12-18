@@ -112,16 +112,23 @@ export function loadProfile(): StorageReadResult<EmployeeProfile | null> {
     return { value: null, available: result.available }
   }
 
+  const cardId =
+    typeof result.value.cardId === 'string' ? result.value.cardId.trim() : ''
+
   return {
-    value: { fullName, employeeNumber },
+    value: cardId
+      ? { fullName, employeeNumber, cardId }
+      : { fullName, employeeNumber },
     available: result.available,
   }
 }
 
 export function saveProfile(profile: EmployeeProfile): boolean {
+  const cardId = profile.cardId?.trim()
   return writeJson(STORAGE_KEYS.profile, {
     fullName: profile.fullName.trim(),
     employeeNumber: profile.employeeNumber.trim(),
+    ...(cardId ? { cardId } : {}),
   })
 }
 
@@ -162,4 +169,10 @@ export function isCompleteProfile(
   profile: EmployeeProfile | null,
 ): profile is EmployeeProfile {
   return Boolean(profile?.fullName.trim() && profile.employeeNumber.trim())
+}
+
+export function hasRegisteredCard(
+  profile: EmployeeProfile | null,
+): profile is EmployeeProfile & { cardId: string } {
+  return Boolean(isCompleteProfile(profile) && profile.cardId?.trim())
 }

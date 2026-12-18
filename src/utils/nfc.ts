@@ -7,6 +7,10 @@ const NUMBER_LABEL =
 const EMPLOYEE_NUMBER_VALUE = /^[A-Za-z0-9][A-Za-z0-9._/-]{1,31}$/
 const PERSON_NAME_VALUE = /^[A-Za-z][A-Za-z .,'-]{1,78}$/
 
+export function normalizeCardId(value: string): string {
+  return value.replace(/[^a-fA-F0-9]/g, '').toLowerCase()
+}
+
 export function getNfcSupportInfo(): NfcSupportInfo {
   if (typeof window === 'undefined') {
     return {

@@ -5,11 +5,12 @@ export type FeedbackTone = 'idle' | 'success' | 'notice' | 'error'
 
 export type ScanState = 'idle' | 'requesting' | 'scanning' | 'processing' | 'error'
 
-export type IdentificationSource = 'nfc' | 'profile-fallback'
+export type IdentificationSource = 'nfc' | 'card-id'
 
 export interface EmployeeProfile {
   fullName: string
   employeeNumber: string
+  cardId?: string
 }
 
 export interface AttendanceRecord {
