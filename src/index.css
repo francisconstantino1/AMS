@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Arial, Helvetica, ui-sans-serif, system-ui, sans-serif;
+  --color-in-header-from: #3331c3;
+  --color-in-header-to: #28279b;
+  --color-in-footer: #03030e;
+  --color-out-header-from: #741919;
+  --color-out-header-to: #8b1c1c;
+  --color-out-footer: #dc2929;
+  --color-status-green: #4c7d0a;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: #ffffff;
+  color: #111111;
+}
+
+@keyframes status-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scan-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+
+.animate-status-pop {
+  animation: status-pop 280ms ease-out;
+}
+
+.animate-scan-pulse {
+  animation: scan-pulse 1.4s ease-in-out infinite;
+}
+
+.ams-in-header {
+  background: linear-gradient(180deg, #3331c3 0%, #28279b 100%);
+}
+
+.ams-out-header {
+  background: linear-gradient(180deg, #741919 0%, #8b1c1c 100%);
+}
